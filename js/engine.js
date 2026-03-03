@@ -339,21 +339,10 @@ const KMSave = {
 const KM = {
   _currentGame: null,
 
-  // Mapa gameId → flag em KMConfig
-  _dlcFlags: {
-    dlc1: 'dlc1_liberado',
-    dlc2: 'dlc2_liberado',
-    dlc3: 'dlc3_liberado',
-    km2:  'km2_liberado',
-    pack: 'pack_liberado',
-  },
-
   // Checa se o gameId está liberado
   _isUnlocked(gameId) {
     if (gameId === 'base') return true;
-    if (KMConfig.pack_liberado) return true;
-    const flag = this._dlcFlags[gameId];
-    return flag ? KMConfig[flag] : true;
+    return KMConfig.isUnlocked();
   },
 
   // Aplica classe .locked nos botões de DLC bloqueados
@@ -369,6 +358,24 @@ const KM = {
         btn.classList.remove('locked');
       }
     });
+  },
+
+  // Prompt para ativar chave
+  async activateKey() {
+    KMEngine.init();
+    KMEngine.clear();
+    KMEngine.print('=== ATIVAR CHAVE ===', 'bold');
+    KMEngine.print('');
+    KMEngine.print('Digite sua chave de 25 dígitos:', 'info');
+    const key = await KMEngine.textInput('XXXXX-XXXXX-XXXXX-XXXXX-XXXXX');
+    if (await KMConfig.activate(key)) {
+      KMEngine.print('');
+      KMEngine.print('Chave válida! Todos os DLCs foram liberados!', 'success');
+      this.applyLockedButtons();
+    } else {
+      KMEngine.print('');
+      KMEngine.print('Chave inválida.', 'danger');
+    }
   },
 
   async startGame(gameId) {
@@ -436,4 +443,7 @@ const KM = {
 };
 
 // Aplicar .locked nos botões ao carregar a página
-document.addEventListener('DOMContentLoaded', () => KM.applyLockedButtons());
+document.addEventListener('DOMContentLoaded', async () => {
+  await KMConfig.checkSaved();
+  KM.applyLockedButtons();
+});

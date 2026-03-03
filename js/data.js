@@ -2,15 +2,43 @@
 // Global object: KMData
 
 // ============================================================
-// Admin flags — mude para true para liberar cada DLC
+// Sistema de chave de ativação — hash SHA-256
 // ============================================================
 const KMConfig = {
-  dlc1_liberado: true,  // A Far Planet — R$ 15
-  dlc2_liberado: true,  // Ecos do Vazio — R$ 10
-  dlc3_liberado: true,  // Companhia Esquecida — R$ 10
-  km2_liberado: true,   // K-Monsters 2 — R$ 20
-  pack_liberado: true,  // Pacote Completo — R$ 55 (libera tudo)
+  _keyHash: '11b0353e0f6bc9af894fa7ebc67de827198766a56cc53f1c12f1e7436ad58876',
+  _activated: false,
+
+  async validateKey(raw) {
+    const clean = raw.replace(/[\-\s]/g, '').toUpperCase();
+    if (clean.length !== 25) return false;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    return hex === this._keyHash;
+  },
+
+  async activate(raw) {
+    if (await this.validateKey(raw)) {
+      this._activated = true;
+      localStorage.setItem('km_activation_key', raw.replace(/[\-\s]/g, '').toUpperCase());
+      return true;
+    }
+    return false;
+  },
+
+  async checkSaved() {
+    const saved = localStorage.getItem('km_activation_key');
+    if (saved && await this.validateKey(saved)) {
+      this._activated = true;
+    }
+  },
+
+  isUnlocked() {
+    return this._activated;
+  },
 };
+
+// Checar chave salva ao carregar
+KMConfig.checkSaved();
 
 const KMData = {
 
