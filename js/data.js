@@ -5,11 +5,11 @@
 // Admin flags — mude para true para liberar cada DLC
 // ============================================================
 const KMConfig = {
-  dlc1_liberado: false,  // A Far Planet — R$ 15
-  dlc2_liberado: false,  // Ecos do Vazio — R$ 10
-  dlc3_liberado: false,  // Companhia Esquecida — R$ 10
-  km2_liberado: false,   // K-Monsters 2 — R$ 20
-  pack_liberado: false,  // Pacote Completo — R$ 55 (libera tudo)
+  dlc1_liberado: true,  // A Far Planet — R$ 15
+  dlc2_liberado: true,  // Ecos do Vazio — R$ 10
+  dlc3_liberado: true,  // Companhia Esquecida — R$ 10
+  km2_liberado: true,   // K-Monsters 2 — R$ 20
+  pack_liberado: true,  // Pacote Completo — R$ 55 (libera tudo)
 };
 
 const KMData = {
